@@ -30,6 +30,11 @@ data/cache/
 chroma/
 .chroma/
 
+# Private corpus — real resume + any user-private docs.
+# Keep templates / examples (e.g. resume_template.md) tracked.
+data/corpus/resume.md
+data/corpus/private/
+
 # Notebooks
 .ipynb_checkpoints/
 
