@@ -61,6 +61,29 @@ Most "RAG demos" are vanilla: chunk → embed → top-k → stuff into prompt. T
 
 Full design notes in [`docs/PRD.md`](docs/PRD.md) and [`docs/adr/`](docs/adr).
 
+### Provider switching
+
+The LLM layer is provider-agnostic — swap by env var, no code changes:
+
+```bash
+# Anthropic (default; best for the agent loop, prompt caching with cache_control)
+AGENTIC_RAG_LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+
+# DeepSeek (OpenAI-compatible; ~10× cheaper for dev iteration)
+AGENTIC_RAG_LLM_PROVIDER=deepseek
+DEEPSEEK_API_KEY=sk-...
+AGENTIC_RAG_DEEPSEEK_MODEL=deepseek-chat
+
+# OpenAI / OpenAI-compatible (Together, Groq, Fireworks, local Ollama, …)
+AGENTIC_RAG_LLM_PROVIDER=openai
+OPENAI_API_KEY=sk-...
+AGENTIC_RAG_OPENAI_BASE_URL=https://your.endpoint   # blank = api.openai.com
+AGENTIC_RAG_OPENAI_MODEL=gpt-4o-mini
+```
+
+Design notes in [`docs/adr/0003-provider-abstraction.md`](docs/adr/0003-provider-abstraction.md).
+
 ### Quickstart
 
 ```bash

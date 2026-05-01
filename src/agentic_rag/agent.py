@@ -1,13 +1,12 @@
-"""Agentic RAG: tool-use loop with self-reflection over hybrid retrieval.
+"""Agentic RAG: provider-agnostic tool-use loop with self-reflection.
 
 Flow:
   1. Agent receives the user question.
-  2. It calls `retrieve` (one or more times, optionally narrowing the query).
-  3. After each retrieval it can call `reflect` to judge sufficiency.
-  4. When confident, it calls `answer` with citations.
+  2. Calls `retrieve` (one or more times, optionally narrowing the query).
+  3. Optionally calls `reflect` to articulate sufficiency before re-retrieving.
+  4. Calls `answer` with citations to finalize.
 
-Compared to baseline pipeline.py, this loop can re-query when the first
-retrieval is weak — the headline behavior we measure in M3.
+Works with Anthropic, DeepSeek, and OpenAI via the llm/ provider abstraction.
 """
 
 from __future__ import annotations
@@ -17,10 +16,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-from anthropic import Anthropic
-
-from agentic_rag.config import settings
-from agentic_rag.llm import LLMResult
+from agentic_rag.llm import (
+    AgentMessage,
+    LLMResult,
+    ToolDef,
+    ToolResult,
+    chat_with_tools,
+    resolve_provider,
+)
 from agentic_rag.logging import get_logger
 from agentic_rag.retriever import FusedChunk, hybrid_query
 
@@ -31,7 +34,7 @@ AGENT_SYSTEM_PROMPT = """You are an agentic research assistant for a job-seeking
 You have these tools:
 
 - `retrieve(query, top_k)` — search the indexed corpus (resume, JDs, company notes). Returns ranked chunks.
-- `reflect(notes)` — internal scratchpad for stating whether retrieved evidence is sufficient. Returns nothing; it just structures your thinking before deciding to answer or re-retrieve.
+- `reflect(notes, sufficient)` — internal scratchpad for stating whether retrieved evidence is sufficient. It just structures your thinking before deciding to answer or re-retrieve.
 - `answer(text, used_chunk_ids)` — finalize the answer with citations. Every factual claim must cite [chunk:<id>]. Refuse to fabricate experience.
 
 Operating rules:
@@ -43,23 +46,23 @@ Operating rules:
 Be terse. Do not narrate plans — just call the right tool."""
 
 
-TOOLS: list[dict] = [
-    {
-        "name": "retrieve",
-        "description": "Search the indexed corpus and return the top ranked chunks.",
-        "input_schema": {
+TOOLS: list[ToolDef] = [
+    ToolDef(
+        name="retrieve",
+        description="Search the indexed corpus and return the top ranked chunks.",
+        input_schema={
             "type": "object",
             "properties": {
                 "query": {"type": "string", "description": "Search query."},
-                "top_k": {"type": "integer", "default": 8, "description": "Number of chunks."},
+                "top_k": {"type": "integer", "default": 8},
             },
             "required": ["query"],
         },
-    },
-    {
-        "name": "reflect",
-        "description": "Briefly note whether the retrieved evidence is sufficient and what (if anything) is missing.",
-        "input_schema": {
+    ),
+    ToolDef(
+        name="reflect",
+        description="Briefly note whether the retrieved evidence is sufficient and what (if anything) is missing.",
+        input_schema={
             "type": "object",
             "properties": {
                 "notes": {"type": "string"},
@@ -67,11 +70,11 @@ TOOLS: list[dict] = [
             },
             "required": ["notes", "sufficient"],
         },
-    },
-    {
-        "name": "answer",
-        "description": "Finalize the answer with inline [chunk:<id>] citations.",
-        "input_schema": {
+    ),
+    ToolDef(
+        name="answer",
+        description="Finalize the answer with inline [chunk:<id>] citations.",
+        input_schema={
             "type": "object",
             "properties": {
                 "text": {"type": "string"},
@@ -79,7 +82,7 @@ TOOLS: list[dict] = [
             },
             "required": ["text", "used_chunk_ids"],
         },
-    },
+    ),
 ]
 
 
@@ -101,6 +104,8 @@ class AgentTrace:
     cache_read_tokens: int = 0
     cache_creation_tokens: int = 0
     latency_s: float = 0.0
+    provider: str = ""
+    model: str = ""
 
     def as_llm_result(self) -> LLMResult:
         return LLMResult(
@@ -109,12 +114,16 @@ class AgentTrace:
             output_tokens=self.output_tokens,
             cache_read_tokens=self.cache_read_tokens,
             cache_creation_tokens=self.cache_creation_tokens,
+            provider=self.provider,
+            model=self.model,
         )
 
     def to_dict(self) -> dict:
         return {
             "question": self.question,
             "answer": self.answer,
+            "provider": self.provider,
+            "model": self.model,
             "steps": [
                 {"tool": s.tool, "input": s.input, "output_summary": _summarize(s.output)}
                 for s in self.steps
@@ -140,16 +149,8 @@ def _summarize(output: Any) -> Any:
 def _format_chunks_for_tool_result(chunks: list[FusedChunk]) -> str:
     if not chunks:
         return "(no results)"
-    blocks = []
-    for c in chunks:
-        blocks.append(f"[chunk:{c.chunk_id}] (source: {c.source})\n{c.text}")
+    blocks = [f"[chunk:{c.chunk_id}] (source: {c.source})\n{c.text}" for c in chunks]
     return "\n\n---\n\n".join(blocks)
-
-
-def _client() -> Anthropic:
-    if not settings.anthropic_api_key:
-        raise RuntimeError("ANTHROPIC_API_KEY is not set.")
-    return Anthropic(api_key=settings.anthropic_api_key)
 
 
 def run(
@@ -159,96 +160,95 @@ def run(
     max_tokens: int = 1024,
 ) -> AgentTrace:
     """Run the agent loop until it calls `answer` or hits max_iters."""
-    client = _client()
-    trace = AgentTrace(question=question)
+    provider = resolve_provider()
+    trace = AgentTrace(question=question, provider=provider.name)
     seen_chunks: dict[str, FusedChunk] = {}
 
-    messages: list[dict] = [
-        {"role": "user", "content": question},
-    ]
+    messages: list[AgentMessage] = [AgentMessage(role="user", text=question)]
 
     t0 = time.perf_counter()
     for _ in range(max_iters):
-        response = client.messages.create(
-            model=model or settings.generator_model,
-            max_tokens=max_tokens,
-            system=[
-                {
-                    "type": "text",
-                    "text": AGENT_SYSTEM_PROMPT,
-                    "cache_control": {"type": "ephemeral"},
-                }
-            ],
-            tools=TOOLS,
+        turn = chat_with_tools(
+            system=AGENT_SYSTEM_PROMPT,
             messages=messages,
+            tools=TOOLS,
+            max_tokens=max_tokens,
+            model=model,
         )
 
-        usage = response.usage
-        trace.input_tokens += getattr(usage, "input_tokens", 0)
-        trace.output_tokens += getattr(usage, "output_tokens", 0)
-        trace.cache_read_tokens += getattr(usage, "cache_read_input_tokens", 0) or 0
-        trace.cache_creation_tokens += getattr(usage, "cache_creation_input_tokens", 0) or 0
+        trace.input_tokens += turn.usage.input_tokens
+        trace.output_tokens += turn.usage.output_tokens
+        trace.cache_read_tokens += turn.usage.cache_read_tokens
+        trace.cache_creation_tokens += turn.usage.cache_creation_tokens
+        trace.model = turn.model
 
-        if response.stop_reason != "tool_use":
-            # Model declined to use a tool — capture any text and stop.
-            text = "".join(b.text for b in response.content if b.type == "text")
-            trace.answer = trace.answer or text
+        if not turn.tool_calls:
+            # Model didn't call a tool — capture text and stop.
+            trace.answer = trace.answer or (turn.text or "")
             break
 
-        tool_uses = [b for b in response.content if b.type == "tool_use"]
-        # Append assistant turn to history
-        messages.append({"role": "assistant", "content": response.content})
+        # Append assistant turn
+        messages.append(
+            AgentMessage(
+                role="assistant",
+                text=turn.text,
+                tool_calls=turn.tool_calls,
+            )
+        )
 
-        tool_results: list[dict] = []
+        tool_results: list[ToolResult] = []
         finalized = False
 
-        for tu in tool_uses:
-            name = tu.name
-            tool_input = tu.input or {}
+        for tc in turn.tool_calls:
+            name = tc.name
+            tool_input = tc.arguments or {}
 
             if name == "retrieve":
                 chunks = hybrid_query(
                     tool_input.get("query", question),
-                    top_k=tool_input.get("top_k") or settings.top_k,
+                    top_k=tool_input.get("top_k") or 8,
                 )
                 for c in chunks:
                     seen_chunks[c.chunk_id] = c
                 trace.steps.append(AgentStep(tool=name, input=tool_input, output=chunks))
                 tool_results.append(
-                    {
-                        "type": "tool_result",
-                        "tool_use_id": tu.id,
-                        "content": _format_chunks_for_tool_result(chunks),
-                    }
+                    ToolResult(
+                        tool_call_id=tc.id,
+                        content=_format_chunks_for_tool_result(chunks),
+                    )
                 )
 
             elif name == "reflect":
                 trace.steps.append(AgentStep(tool=name, input=tool_input, output="ok"))
                 tool_results.append(
-                    {"type": "tool_result", "tool_use_id": tu.id, "content": "noted"}
+                    ToolResult(tool_call_id=tc.id, content="noted")
                 )
 
             elif name == "answer":
-                used_ids = tool_input.get("used_chunk_ids", [])
-                trace.answer = tool_input.get("text", "")
+                used_ids = tool_input.get("used_chunk_ids", []) or []
+                trace.answer = tool_input.get("text", "") or ""
                 trace.used_chunks = [seen_chunks[i] for i in used_ids if i in seen_chunks]
                 trace.steps.append(AgentStep(tool=name, input=tool_input, output="finalized"))
                 finalized = True
+                # OpenAI-compat requires a tool result for every tool_call
+                tool_results.append(
+                    ToolResult(tool_call_id=tc.id, content="finalized")
+                )
 
             else:
+                trace.steps.append(AgentStep(tool=name, input=tool_input, output="unknown"))
                 tool_results.append(
-                    {
-                        "type": "tool_result",
-                        "tool_use_id": tu.id,
-                        "content": f"unknown tool: {name}",
-                        "is_error": True,
-                    }
+                    ToolResult(
+                        tool_call_id=tc.id,
+                        content=f"unknown tool: {name}",
+                        is_error=True,
+                    )
                 )
 
         if finalized:
             break
 
-        messages.append({"role": "user", "content": tool_results})
+        messages.append(AgentMessage(role="tool", tool_results=tool_results))
 
     trace.latency_s = time.perf_counter() - t0
     if not trace.answer:

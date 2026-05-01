@@ -79,6 +79,7 @@ Architecture decisions live in [`adr/`](adr/). Key ones to date:
 
 - [ADR-0001](adr/0001-tech-stack.md) — Tech stack: Anthropic Claude + sentence-transformers + Chroma + raw tool use
 - [ADR-0002](adr/0002-hybrid-retrieval.md) — Hybrid retrieval via reciprocal rank fusion (RRF)
+- [ADR-0003](adr/0003-provider-abstraction.md) — LLM provider abstraction (Anthropic + DeepSeek + OpenAI-compat)
 
 ## 9. Open questions
 
