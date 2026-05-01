@@ -20,7 +20,12 @@
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ingest.py)",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ablation.py)",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ask.py \"What's the gap between my resume and the AI Engineer JD?\")",
-      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(llm\\): support DeepSeek reasoning models \\(V4-pro / R1\\) *)"
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(llm\\): support DeepSeek reasoning models \\(V4-pro / R1\\) *)",
+      "Bash(git check-ignore *)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'chore: gitignore data/corpus/resume.md \\(private user resume\\) *)",
+      "Bash(textutil -convert txt -stdout \"/Users/xujieping/Desktop/简历/Jieping XU_20260316095708_updated.docx\")",
+      "Bash(git mv *)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'feat\\(corpus\\): real resume integration + new eval set *)"
     ]
   }
 }
