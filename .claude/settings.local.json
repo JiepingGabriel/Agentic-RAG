@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(nvidia-smi)",
+      "Bash(git init *)",
+      "Bash(mkdir -p docs/adr src/agentic_rag data/corpus data/eval scripts tests notebooks)",
+      "Bash(python3 -m compileall -q src tests scripts)",
+      "Bash(git add *)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M1 baseline: Agentic RAG scaffold *)"
+    ]
+  }
+}
