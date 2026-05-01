@@ -1,0 +1,818 @@
+{
+  "judge": false,
+  "eval_set": "/Users/xujieping/Desktop/AgenticRAG/data/eval/eval_set.jsonl",
+  "summary": [
+    {
+      "n": 10,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 0.867,
+      "recall@10": 1.0,
+      "faithfulness": NaN,
+      "retrieval_latency_s_p50": 0.0,
+      "total_latency_s_p50": 0.0,
+      "cost_usd_total": 0.0,
+      "mode": "bm25"
+    },
+    {
+      "n": 10,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 0.9,
+      "recall@10": 1.0,
+      "faithfulness": NaN,
+      "retrieval_latency_s_p50": 0.024,
+      "total_latency_s_p50": 0.024,
+      "cost_usd_total": 0.0,
+      "mode": "dense"
+    },
+    {
+      "n": 10,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 0.95,
+      "recall@10": 1.0,
+      "faithfulness": NaN,
+      "retrieval_latency_s_p50": 0.009,
+      "total_latency_s_p50": 0.009,
+      "cost_usd_total": 0.0,
+      "mode": "hybrid"
+    },
+    {
+      "n": 10,
+      "hit@5": 1.0,
+      "hit@10": 1.0,
+      "mrr@10": 1.0,
+      "recall@10": 1.0,
+      "faithfulness": NaN,
+      "retrieval_latency_s_p50": 1.177,
+      "total_latency_s_p50": 1.177,
+      "cost_usd_total": 0.0,
+      "mode": "hybrid_rerank"
+    }
+  ],
+  "examples": {
+    "bm25": [
+      {
+        "question": "What is the typical interview process for the AI Engineer role at Anthros Labs?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_pm"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.033
+      },
+      {
+        "question": "Does the AI PM role at Loomstack require coding skills?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What evaluation metrics are mentioned across the AI Engineer and ML Engineer JDs?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What experience does my resume show that maps to the AI Engineer JD's retrieval requirements?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What's a gap between my resume and the AI PM at Loomstack JD?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What is the level (e.g. L4) of the AI Engineer role?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "resume_template",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_pm"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "Which JDs are remote-friendly?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What inference optimization experience does the resume show?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "What nice-to-have skills are shared between the AI Engineer and ML Engineer roles?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      },
+      {
+        "question": "Does the AI PM JD value side projects?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "resume_template"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.0
+      }
+    ],
+    "dense": [
+      {
+        "question": "What is the typical interview process for the AI Engineer role at Anthros Labs?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "resume_template"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 8.373
+      },
+      {
+        "question": "Does the AI PM role at Loomstack require coding skills?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.099
+      },
+      {
+        "question": "What evaluation metrics are mentioned across the AI Engineer and ML Engineer JDs?",
+        "retrieved_doc_ids": [
+          "jd_ml_engineer",
+          "resume_template",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.024
+      },
+      {
+        "question": "What experience does my resume show that maps to the AI Engineer JD's retrieval requirements?",
+        "retrieved_doc_ids": [
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.024
+      },
+      {
+        "question": "What's a gap between my resume and the AI PM at Loomstack JD?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ml_engineer",
+          "resume_template"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.021
+      },
+      {
+        "question": "What is the level (e.g. L4) of the AI Engineer role?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "Which JDs are remote-friendly?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.242
+      },
+      {
+        "question": "What inference optimization experience does the resume show?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.244
+      },
+      {
+        "question": "What nice-to-have skills are shared between the AI Engineer and ML Engineer roles?",
+        "retrieved_doc_ids": [
+          "jd_ml_engineer",
+          "resume_template",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "Does the AI PM JD value side projects?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.01
+      }
+    ],
+    "hybrid": [
+      {
+        "question": "What is the typical interview process for the AI Engineer role at Anthros Labs?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "Does the AI PM role at Loomstack require coding skills?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "What evaluation metrics are mentioned across the AI Engineer and ML Engineer JDs?",
+        "retrieved_doc_ids": [
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "What experience does my resume show that maps to the AI Engineer JD's retrieval requirements?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.011
+      },
+      {
+        "question": "What's a gap between my resume and the AI PM at Loomstack JD?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.008
+      },
+      {
+        "question": "What is the level (e.g. L4) of the AI Engineer role?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "Which JDs are remote-friendly?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 0.5,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.01
+      },
+      {
+        "question": "What inference optimization experience does the resume show?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.01
+      },
+      {
+        "question": "What nice-to-have skills are shared between the AI Engineer and ML Engineer roles?",
+        "retrieved_doc_ids": [
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.009
+      },
+      {
+        "question": "Does the AI PM JD value side projects?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 0.011
+      }
+    ],
+    "hybrid_rerank": [
+      {
+        "question": "What is the typical interview process for the AI Engineer role at Anthros Labs?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 444.051
+      },
+      {
+        "question": "Does the AI PM role at Loomstack require coding skills?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ml_engineer",
+          "resume_template"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.172
+      },
+      {
+        "question": "What evaluation metrics are mentioned across the AI Engineer and ML Engineer JDs?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.23
+      },
+      {
+        "question": "What experience does my resume show that maps to the AI Engineer JD's retrieval requirements?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.324
+      },
+      {
+        "question": "What's a gap between my resume and the AI PM at Loomstack JD?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.105
+      },
+      {
+        "question": "What is the level (e.g. L4) of the AI Engineer role?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.111
+      },
+      {
+        "question": "Which JDs are remote-friendly?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_engineer",
+          "resume_template",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.177
+      },
+      {
+        "question": "What inference optimization experience does the resume show?",
+        "retrieved_doc_ids": [
+          "resume_template",
+          "jd_ml_engineer",
+          "jd_ai_engineer",
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_pm",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.178
+      },
+      {
+        "question": "What nice-to-have skills are shared between the AI Engineer and ML Engineer roles?",
+        "retrieved_doc_ids": [
+          "jd_ai_engineer",
+          "jd_ai_pm",
+          "jd_ml_engineer",
+          "jd_ai_pm",
+          "resume_template",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.222
+      },
+      {
+        "question": "Does the AI PM JD value side projects?",
+        "retrieved_doc_ids": [
+          "jd_ai_pm",
+          "jd_ai_pm",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer",
+          "resume_template",
+          "jd_ai_engineer",
+          "jd_ml_engineer"
+        ],
+        "hit@5": 1.0,
+        "hit@10": 1.0,
+        "mrr@10": 1.0,
+        "recall@10": 1.0,
+        "faithfulness": NaN,
+        "retrieval_latency_s": 1.13
+      }
+    ]
+  },
+  "config": {
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "top_k": 10,
+    "rrf_k": 60
+  }
+}
