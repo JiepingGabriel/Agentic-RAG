@@ -37,6 +37,7 @@ Each milestone has a single headline metric. We do not move to the next mileston
 - [x] Comparison script (`scripts/compare.py`) — baseline vs agent side-by-side
 - [ ] First comparison run committed (numbers in `docs/EVAL.md`)
 - [x] Trace viewer (Streamlit) showing each step's input/output/cost (`app/streamlit_app.py`)
+- [x] [Case study](CASE_STUDY.md): agent critiques the author's resume; controlled before/after with cited transformations
 
 ## M4 — Fine-tuned router
 

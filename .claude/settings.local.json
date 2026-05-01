@@ -31,7 +31,9 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:8501/ --max-time 5)",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python -m compileall -q src)",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python -c ' *)",
-      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(agent\\): echo reasoning_content back in multi-turn for DeepSeek thinking-mode *)"
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(agent\\): echo reasoning_content back in multi-turn for DeepSeek thinking-mode *)",
+      "Bash(lsof -ti:8501)",
+      "Bash(xargs -I{} kill {})"
     ]
   }
 }

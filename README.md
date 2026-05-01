@@ -2,6 +2,8 @@
 
 > An agentic retrieval-augmented system that helps candidates analyze JDs, research companies, and tailor their resumes — built as a portfolio piece showcasing system design, evaluation discipline, and product thinking around LLM applications.
 
+📖 **[Case study: the tool critiqued its author's resume](docs/CASE_STUDY.md)** — controlled before/after experiment, $0.03 total, real numbers.
+
 [English](#english) · [中文](#中文)
 
 ---
