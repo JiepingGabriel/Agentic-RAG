@@ -24,6 +24,12 @@ ask:
 eval:
 	python -m agentic_rag.eval --eval-set data/eval/eval_set.jsonl
 
+ablation:
+	python scripts/ablation.py
+
+ablation-judge:
+	python scripts/ablation.py --judge
+
 clean:
 	rm -rf data/index .chroma chroma .pytest_cache .ruff_cache build dist *.egg-info
 	find . -type d -name __pycache__ -exec rm -rf {} +

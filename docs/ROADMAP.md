@@ -18,14 +18,15 @@ Each milestone has a single headline metric. We do not move to the next mileston
 - [ ] Eval harness reports hit@5, MRR, latency, cost
 - [ ] First eval run committed to `eval_results/m1.json`
 
-## M2 — Reranker + ablation
+## M2 — Reranker + ablation (in progress)
 
 **Headline:** report hit@5 lift from reranker, with cost/latency tradeoff.
 
-- [ ] Wire `bge-reranker-v2-m3` cross-encoder
-- [ ] A/B compare: dense-only vs hybrid vs hybrid+rerank
-- [ ] Ablation table in `docs/EVAL.md`
-- [ ] Notebook: `notebooks/01_retrieval_ablation.ipynb`
+- [x] Wire `bge-reranker-v2-m3` cross-encoder (`src/agentic_rag/reranker.py`)
+- [x] Unified `retrieve(mode=...)` switch over `dense` / `bm25` / `hybrid` / `hybrid_rerank`
+- [x] Ablation script (`scripts/ablation.py`) emits markdown table + JSON report
+- [ ] First ablation run committed (`docs/EVAL.md` populated)
+- [ ] Notebook: `notebooks/01_retrieval_ablation.ipynb` for plots
 
 ## M3 — Agent loop (tool use + self-reflection)
 

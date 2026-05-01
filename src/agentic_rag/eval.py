@@ -7,6 +7,7 @@ Each eval example is a JSON object with:
 
 Run with:
   python -m agentic_rag.eval --eval-set data/eval/eval_set.jsonl
+  python -m agentic_rag.eval --mode hybrid_rerank --no-judge
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from rich.table import Table
 from agentic_rag.config import settings
 from agentic_rag.llm import generate
 from agentic_rag.pipeline import answer as baseline_answer
-from agentic_rag.retriever import hybrid_query
+from agentic_rag.retriever import Mode, retrieve
 
 console = Console()
 
@@ -66,6 +67,13 @@ def _reciprocal_rank(retrieved_doc_ids: list[str], relevant: set[str]) -> float:
     return 0.0
 
 
+def _recall_at_k(retrieved_doc_ids: list[str], relevant: set[str], k: int) -> float:
+    if not relevant:
+        return float("nan")
+    top = set(retrieved_doc_ids[:k])
+    return len(top & relevant) / len(relevant)
+
+
 JUDGE_PROMPT = """You are evaluating whether a candidate answer faithfully matches a reference answer for a job-search assistant.
 
 Reference answer: {reference}
@@ -81,7 +89,6 @@ Respond with ONLY a JSON object: {{"score": <float>, "reason": "<short reason>"}
 
 
 def faithfulness_judge(reference: str, candidate: str) -> tuple[float, str]:
-    """LLM-as-judge. Returns (score, reason)."""
     if not reference:
         return float("nan"), "no reference"
     result = generate(
@@ -90,7 +97,6 @@ def faithfulness_judge(reference: str, candidate: str) -> tuple[float, str]:
         max_tokens=200,
     )
     raw = result.text.strip()
-    # Try to extract a JSON object even if the model wraps in prose.
     start = raw.find("{")
     end = raw.rfind("}")
     if start == -1 or end == -1:
@@ -105,37 +111,43 @@ def faithfulness_judge(reference: str, candidate: str) -> tuple[float, str]:
 @dataclass
 class ExampleResult:
     question: str
+    mode: Mode
     retrieved_doc_ids: list[str]
     answer: str
     hit_at_5: float
     hit_at_10: float
     mrr_at_10: float
+    recall_at_10: float
     faithfulness: float
-    latency_s: float
+    retrieval_latency_s: float
+    total_latency_s: float
     cost_usd: float
 
 
 def evaluate(
     eval_set: list[EvalExample],
+    mode: Mode = "hybrid",
     judge: bool = True,
+    top_k: int = 10,
 ) -> list[ExampleResult]:
     results: list[ExampleResult] = []
     for ex in eval_set:
         t0 = time.perf_counter()
-        # Retrieval-only pass (cheaper, doesn't need API key)
-        retrieved = hybrid_query(ex.question, top_k=10)
+        retrieved = retrieve(ex.question, mode=mode, top_k=top_k)
+        retrieval_latency = time.perf_counter() - t0
+
         retrieved_doc_ids = [c.doc_id for c in retrieved]
         relevant = set(ex.relevant_doc_ids)
         hit5 = _hit_at_k(retrieved_doc_ids, relevant, 5)
         hit10 = _hit_at_k(retrieved_doc_ids, relevant, 10)
         mrr = _reciprocal_rank(retrieved_doc_ids, relevant)
+        recall10 = _recall_at_k(retrieved_doc_ids, relevant, 10)
 
-        # Generation pass (requires API key); skip if no judge requested
         ans = ""
         cost = 0.0
         faithfulness = float("nan")
         if judge:
-            trace = baseline_answer(ex.question)
+            trace = baseline_answer(ex.question, mode=mode)
             ans = trace.answer
             cost = trace.llm.cost_usd()
             score, _ = faithfulness_judge(ex.reference_answer, ans)
@@ -144,13 +156,16 @@ def evaluate(
         results.append(
             ExampleResult(
                 question=ex.question,
+                mode=mode,
                 retrieved_doc_ids=retrieved_doc_ids,
                 answer=ans,
                 hit_at_5=hit5,
                 hit_at_10=hit10,
                 mrr_at_10=mrr,
+                recall_at_10=recall10,
                 faithfulness=faithfulness,
-                latency_s=time.perf_counter() - t0,
+                retrieval_latency_s=retrieval_latency,
+                total_latency_s=time.perf_counter() - t0,
                 cost_usd=cost,
             )
         )
@@ -158,7 +173,7 @@ def evaluate(
 
 
 def _safe_mean(xs: list[float]) -> float:
-    xs = [x for x in xs if x == x]  # filter NaN
+    xs = [x for x in xs if x == x]
     return statistics.mean(xs) if xs else float("nan")
 
 
@@ -168,15 +183,21 @@ def aggregate(results: list[ExampleResult]) -> dict:
         "hit@5": round(_safe_mean([r.hit_at_5 for r in results]), 3),
         "hit@10": round(_safe_mean([r.hit_at_10 for r in results]), 3),
         "mrr@10": round(_safe_mean([r.mrr_at_10 for r in results]), 3),
+        "recall@10": round(_safe_mean([r.recall_at_10 for r in results]), 3),
         "faithfulness": round(_safe_mean([r.faithfulness for r in results]), 3),
-        "latency_s_p50": round(statistics.median([r.latency_s for r in results]), 3),
+        "retrieval_latency_s_p50": round(
+            statistics.median([r.retrieval_latency_s for r in results]), 3
+        ),
+        "total_latency_s_p50": round(
+            statistics.median([r.total_latency_s for r in results]), 3
+        ),
         "cost_usd_total": round(sum(r.cost_usd for r in results), 4),
     }
 
 
 def render_summary(agg: dict) -> None:
     table = Table(title="Eval summary")
-    for k, v in agg.items():
+    for k in agg:
         table.add_column(k)
     table.add_row(*[str(v) for v in agg.values()])
     console.print(table)
@@ -186,12 +207,17 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--eval-set", type=Path, default=Path("data/eval/eval_set.jsonl"))
     parser.add_argument("--out", type=Path, default=Path("eval_results/latest.json"))
+    parser.add_argument(
+        "--mode",
+        choices=["dense", "bm25", "hybrid", "hybrid_rerank"],
+        default="hybrid",
+    )
     parser.add_argument("--no-judge", action="store_true", help="skip generation + LLM judge")
     args = parser.parse_args()
 
     eval_set = load_eval_set(args.eval_set)
-    console.print(f"Loaded {len(eval_set)} eval examples from {args.eval_set}")
-    results = evaluate(eval_set, judge=not args.no_judge)
+    console.print(f"Loaded {len(eval_set)} eval examples; mode={args.mode}")
+    results = evaluate(eval_set, mode=args.mode, judge=not args.no_judge)
     agg = aggregate(results)
     render_summary(agg)
 
@@ -199,10 +225,12 @@ def main() -> None:
     args.out.write_text(
         json.dumps(
             {
+                "mode": args.mode,
                 "summary": agg,
                 "eval_set": str(args.eval_set),
                 "config": {
                     "embedding_model": settings.embedding_model,
+                    "reranker_model": settings.reranker_model,
                     "top_k": settings.top_k,
                     "rrf_k": settings.rrf_k,
                 },
@@ -212,6 +240,7 @@ def main() -> None:
                         "retrieved_doc_ids": r.retrieved_doc_ids,
                         "hit@5": r.hit_at_5,
                         "mrr@10": r.mrr_at_10,
+                        "recall@10": r.recall_at_10,
                         "faithfulness": r.faithfulness,
                     }
                     for r in results

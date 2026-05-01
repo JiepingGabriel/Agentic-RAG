@@ -1,12 +1,15 @@
-"""Baseline (non-agentic) RAG pipeline: retrieve once, generate once."""
+"""Baseline (non-agentic) RAG pipeline: retrieve once, generate once.
+
+Retrieval mode is configurable so ablation studies can reuse the same path.
+"""
 
 from __future__ import annotations
 
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 
 from agentic_rag.llm import LLMResult, generate
-from agentic_rag.retriever import FusedChunk, hybrid_query
+from agentic_rag.retriever import FusedChunk, Mode, retrieve
 
 
 @dataclass
@@ -16,19 +19,21 @@ class RAGTrace:
     answer: str
     llm: LLMResult
     latency_s: float
+    mode: Mode
 
     def to_dict(self) -> dict:
         return {
             "question": self.question,
+            "mode": self.mode,
             "retrieved": [
                 {
                     "chunk_id": c.chunk_id,
                     "doc_id": c.doc_id,
                     "source": c.source,
+                    "score": c.score,
                     "rrf_score": c.rrf_score,
                     "dense_rank": c.dense_rank,
                     "bm25_rank": c.bm25_rank,
-                    "score": c.score,
                 }
                 for c in self.retrieved
             ],
@@ -44,9 +49,13 @@ class RAGTrace:
         }
 
 
-def answer(question: str, top_k: int | None = None) -> RAGTrace:
+def answer(
+    question: str,
+    top_k: int | None = None,
+    mode: Mode = "hybrid",
+) -> RAGTrace:
     t0 = time.perf_counter()
-    retrieved = hybrid_query(question, top_k=top_k)
+    retrieved = retrieve(question, mode=mode, top_k=top_k)
     contexts = [
         {"chunk_id": c.chunk_id, "source": c.source, "text": c.text}
         for c in retrieved
@@ -58,4 +67,5 @@ def answer(question: str, top_k: int | None = None) -> RAGTrace:
         answer=llm.text,
         llm=llm,
         latency_s=time.perf_counter() - t0,
+        mode=mode,
     )
