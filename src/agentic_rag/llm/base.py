@@ -79,6 +79,7 @@ class AgentMessage:
     text: str | None = None
     tool_calls: list[ToolCall] = field(default_factory=list)
     tool_results: list[ToolResult] = field(default_factory=list)
+    reasoning: str | None = None  # DeepSeek reasoning models require echoing this back
 
 
 @dataclass

@@ -25,7 +25,13 @@
       "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'chore: gitignore data/corpus/resume.md \\(private user resume\\) *)",
       "Bash(textutil -convert txt -stdout \"/Users/xujieping/Desktop/简历/Jieping XU_20260316095708_updated.docx\")",
       "Bash(git mv *)",
-      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'feat\\(corpus\\): real resume integration + new eval set *)"
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'feat\\(corpus\\): real resume integration + new eval set *)",
+      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/streamlit run *)",
+      "Bash(lsof -nP -iTCP:8501 -sTCP:LISTEN)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:8501/ --max-time 5)",
+      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python -m compileall -q src)",
+      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python -c ' *)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(agent\\): echo reasoning_content back in multi-turn for DeepSeek thinking-mode *)"
     ]
   }
 }

@@ -137,6 +137,11 @@ class OpenAICompatProvider(Provider):
                 msg: dict[str, Any] = {"role": "assistant"}
                 if m.text:
                     msg["content"] = m.text
+                # DeepSeek thinking-mode requires reasoning_content to be echoed
+                # back when continuing the conversation. Vanilla OpenAI ignores
+                # this field, so it's safe to include unconditionally.
+                if m.reasoning:
+                    msg["reasoning_content"] = m.reasoning
                 if m.tool_calls:
                     msg["tool_calls"] = [
                         {

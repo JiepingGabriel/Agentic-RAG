@@ -187,12 +187,14 @@ def run(
             trace.answer = trace.answer or (turn.text or "")
             break
 
-        # Append assistant turn
+        # Append assistant turn — include reasoning so DeepSeek reasoning models
+        # can continue the thinking-mode conversation. Other providers ignore it.
         messages.append(
             AgentMessage(
                 role="assistant",
                 text=turn.text,
                 tool_calls=turn.tool_calls,
+                reasoning=turn.reasoning,
             )
         )
 
