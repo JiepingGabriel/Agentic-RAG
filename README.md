@@ -79,6 +79,10 @@ python scripts/ask.py "What's the gap between my resume and the AI Engineer JD?"
 
 # 5. Run evaluation
 python -m agentic_rag.eval --eval-set data/eval/eval_set.jsonl
+
+# 6. Optional: visual trace viewer
+pip install -e ".[ui]"
+streamlit run app/streamlit_app.py
 ```
 
 ### Project status

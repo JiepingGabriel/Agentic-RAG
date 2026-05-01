@@ -36,7 +36,7 @@ Each milestone has a single headline metric. We do not move to the next mileston
 - [x] Hard eval set (`data/eval/eval_set_hard.jsonl`) — multi-hop, gap analysis, refusal
 - [x] Comparison script (`scripts/compare.py`) — baseline vs agent side-by-side
 - [ ] First comparison run committed (numbers in `docs/EVAL.md`)
-- [ ] Trace viewer (Streamlit) showing each step's input/output/cost
+- [x] Trace viewer (Streamlit) showing each step's input/output/cost (`app/streamlit_app.py`)
 
 ## M4 — Fine-tuned router
 

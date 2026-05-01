@@ -8,7 +8,9 @@
       "Bash(git add *)",
       "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M1 baseline: Agentic RAG scaffold *)",
       "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M2: cross-encoder reranker + retrieval ablation *)",
-      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M3: agent vs baseline comparison harness + hard eval set *)"
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M3: agent vs baseline comparison harness + hard eval set *)",
+      "Bash(python3 -m py_compile /Users/xujieping/Desktop/AgenticRAG/app/streamlit_app.py)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M3: Streamlit trace viewer *)"
     ]
   }
 }

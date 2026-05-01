@@ -36,6 +36,9 @@ compare:
 compare-no-judge:
 	python scripts/compare.py --no-judge
 
+ui:
+	streamlit run app/streamlit_app.py
+
 clean:
 	rm -rf data/index .chroma chroma .pytest_cache .ruff_cache build dist *.egg-info
 	find . -type d -name __pycache__ -exec rm -rf {} +
