@@ -28,13 +28,14 @@ Each milestone has a single headline metric. We do not move to the next mileston
 - [ ] First ablation run committed (`docs/EVAL.md` populated)
 - [ ] Notebook: `notebooks/01_retrieval_ablation.ipynb` for plots
 
-## M3 — Agent loop (tool use + self-reflection)
+## M3 — Agent loop (tool use + self-reflection) (in progress)
 
-**Headline:** faithfulness improvement on ambiguous queries.
+**Headline:** faithfulness improvement on ambiguous / multi-hop queries.
 
-- [ ] Tool-use ReAct loop (`retrieve`, `rerank`, `web_search` stub, `answer`)
-- [ ] Self-reflection step: confidence ≥ threshold or re-retrieve
-- [ ] Compare baseline pipeline vs agent on faithfulness
+- [x] Tool-use ReAct loop (`retrieve`, `reflect`, `answer`)
+- [x] Hard eval set (`data/eval/eval_set_hard.jsonl`) — multi-hop, gap analysis, refusal
+- [x] Comparison script (`scripts/compare.py`) — baseline vs agent side-by-side
+- [ ] First comparison run committed (numbers in `docs/EVAL.md`)
 - [ ] Trace viewer (Streamlit) showing each step's input/output/cost
 
 ## M4 — Fine-tuned router

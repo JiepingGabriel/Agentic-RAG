@@ -7,7 +7,8 @@
       "Bash(python3 -m compileall -q src tests scripts)",
       "Bash(git add *)",
       "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M1 baseline: Agentic RAG scaffold *)",
-      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M2: cross-encoder reranker + retrieval ablation *)"
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M2: cross-encoder reranker + retrieval ablation *)",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'M3: agent vs baseline comparison harness + hard eval set *)"
     ]
   }
 }
