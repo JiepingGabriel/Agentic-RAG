@@ -15,9 +15,13 @@ PRICING: dict[tuple[str, str], tuple[float, float, float, float]] = {
     ("anthropic", "claude-opus-4-7"):    (15.00, 75.00, 1.50, 18.75),
     ("anthropic", "claude-haiku-4-5"):   (1.00, 5.00, 0.10, 1.25),
 
-    # DeepSeek (DeepSeek V3 era; V4 numbers may differ — adjust when known)
+    # DeepSeek (V3 era; V4 numbers may differ — adjust when public pricing lands)
     ("deepseek", "deepseek-chat"):       (0.27, 1.10, 0.07, 0.0),
     ("deepseek", "deepseek-reasoner"):   (0.55, 2.19, 0.14, 0.0),
+    # V4-pro is a reasoning model — using reasoner-tier rates as a placeholder.
+    # Update when DeepSeek publishes V4 pricing.
+    ("deepseek", "deepseek-v4-pro"):     (0.55, 2.19, 0.14, 0.0),
+    ("deepseek", "deepseek-v4"):         (0.27, 1.10, 0.07, 0.0),
 
     # OpenAI (placeholder — kept so the abstraction handles plain OpenAI too)
     ("openai", "gpt-4o"):                (2.50, 10.00, 1.25, 0.0),

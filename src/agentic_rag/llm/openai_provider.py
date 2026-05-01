@@ -66,6 +66,7 @@ class OpenAICompatProvider(Provider):
         msg = choice.message
 
         text = msg.content or None
+        reasoning = getattr(msg, "reasoning_content", None)
         tool_calls: list[ToolCall] = []
         for tc in msg.tool_calls or []:
             try:
@@ -107,6 +108,7 @@ class OpenAICompatProvider(Provider):
             stop_reason=stop_reason,
             usage=token_usage,
             model=resp.model,
+            reasoning=reasoning,
         )
 
     # --- serialization helpers ---

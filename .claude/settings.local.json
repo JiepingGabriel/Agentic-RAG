@@ -18,7 +18,9 @@
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python -c \"import anthropic, chromadb, sentence_transformers, rank_bm25, typer, rich; print\\('imports ok'\\)\")",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/pytest -q)",
       "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ingest.py)",
-      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ablation.py)"
+      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ablation.py)",
+      "Bash(/Users/xujieping/miniconda3/envs/agentic-rag/bin/python scripts/ask.py \"What's the gap between my resume and the AI Engineer JD?\")",
+      "Bash(git -c user.email=local@local -c 'user.name=Xu Jieping' commit -q -m 'fix\\(llm\\): support DeepSeek reasoning models \\(V4-pro / R1\\) *)"
     ]
   }
 }

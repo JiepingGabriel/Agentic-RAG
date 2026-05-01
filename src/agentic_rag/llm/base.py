@@ -42,6 +42,7 @@ class LLMResult:
     cache_creation_tokens: int = 0
     provider: str = "anthropic"
     model: str = ""
+    reasoning: str | None = None  # populated by reasoning models (DeepSeek R1 / V4-pro)
 
     def cost_usd(self) -> float:
         from agentic_rag.llm.pricing import compute_cost
@@ -96,6 +97,7 @@ class CompletionTurn:
     stop_reason: str  # "end_turn" | "tool_use" | "max_tokens" | "other"
     usage: TokenUsage
     model: str
+    reasoning: str | None = None  # chain-of-thought from reasoning models
 
 
 class Provider(ABC):

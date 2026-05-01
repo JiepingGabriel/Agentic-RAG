@@ -90,7 +90,7 @@ def reset_provider_cache() -> None:
 def generate(
     question: str,
     contexts: list[dict],
-    max_tokens: int = 1024,
+    max_tokens: int = 4096,  # higher default to accommodate reasoning models
     model: str | None = None,
 ) -> LLMResult:
     """One-shot generation: SYSTEM_PROMPT + user message with retrieved context."""
@@ -113,6 +113,7 @@ def generate(
         cache_creation_tokens=turn.usage.cache_creation_tokens,
         provider=provider.name,
         model=turn.model,
+        reasoning=turn.reasoning,
     )
 
 
@@ -120,7 +121,7 @@ def chat_with_tools(
     system: str,
     messages: list[AgentMessage],
     tools: list[ToolDef],
-    max_tokens: int = 1024,
+    max_tokens: int = 4096,
     model: str | None = None,
 ) -> CompletionTurn:
     """Used by the agent loop. Returns a generic CompletionTurn."""

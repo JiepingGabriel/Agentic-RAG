@@ -157,7 +157,7 @@ def run(
     question: str,
     max_iters: int = 6,
     model: str | None = None,
-    max_tokens: int = 1024,
+    max_tokens: int = 4096,
 ) -> AgentTrace:
     """Run the agent loop until it calls `answer` or hits max_iters."""
     provider = resolve_provider()
