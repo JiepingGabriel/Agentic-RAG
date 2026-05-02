@@ -66,17 +66,31 @@ CSS = """
 }
 
 /* ============ Global typography ============ */
-html, body, .stApp,
-[class*="css"], [class*="st-"] {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+html, body, .stApp {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  color: var(--text-1);
 }
+.stApp button, .stApp input, .stApp textarea, .stApp select,
+.stApp p, .stApp span:not([class*="material"]):not([class*="icon"]),
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp label, .stApp div {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+/* Material Icons / Material Symbols must keep their own font (Streamlit uses
+   them for sidebar collapse arrow, file uploader icon, etc.). Without this
+   override our Inter rule clobbers the icon font and the literal icon name
+   ('keyboard_double_arrow_left', 'upload', etc.) leaks as text. */
+.material-icons, .material-symbols-outlined, .material-symbols-rounded,
+.material-symbols-sharp,
+[class*="material-icons"], [class*="material-symbols"] {
+  font-family: 'Material Symbols Outlined', 'Material Symbols Rounded', 'Material Icons' !important;
+}
+/* Monospace surfaces (citations, metric values, step tags) */
 code, pre, .cite-pill, [data-testid="stMetricValue"], .step-tag {
   font-family: 'JetBrains Mono', ui-monospace, "SF Mono", Menlo, monospace !important;
 }
-.stApp { color: var(--text-1); }
 
 /* ============ Background with subtle radial accent ============ */
 .stApp {
@@ -366,14 +380,23 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   border: 1px dashed var(--border-bright) !important;
   border-radius: 10px !important;
   transition: all 200ms var(--ease) !important;
-  padding: 1rem !important;
+  padding: 0.85rem !important;
 }
 [data-testid="stFileUploader"] section:hover {
   border-color: var(--brand) !important;
   background: var(--surface-2) !important;
 }
+[data-testid="stFileUploader"] section > div { gap: 0.5rem !important; }
 [data-testid="stFileUploader"] button {
   background: var(--surface-2) !important;
+  font-size: 0.78rem !important;
+  padding: 0.4rem 0.75rem !important;
+}
+/* Drop-zone label small + muted */
+[data-testid="stFileUploader"] section small,
+[data-testid="stFileUploader"] section span {
+  font-size: 0.75rem !important;
+  color: var(--text-3) !important;
 }
 
 /* ============ Alerts (success/info/warning) ============ */
@@ -381,6 +404,11 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   border-radius: 10px !important;
   border: 1px solid var(--border) !important;
   background: var(--surface-1) !important;
+  padding: 0.75rem 1rem !important;
+}
+section[data-testid="stSidebar"] [data-testid="stAlert"] {
+  padding: 0.6rem 0.85rem !important;
+  font-size: 0.82rem !important;
 }
 
 /* spinner / connection status hidden */
@@ -631,7 +659,7 @@ def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
         label = f"pasted · {len(text):,} chars"
 
     if not text.strip():
-        st.sidebar.info("Upload a file or paste text.")
+        st.sidebar.caption("Upload a file or paste text to begin.")
         return [], set(), "no resume"
 
     chunks = make_session_chunks(text, doc_id=SESSION_DOC_ID)
@@ -683,7 +711,7 @@ def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
             label = f"pasted · {len(text):,} chars"
 
         if not text.strip():
-            st.sidebar.info("Upload a JD or paste text.")
+            st.sidebar.caption("Upload a JD or paste text to begin.")
             return [], all_indexed_jd_ids, None
 
         chunks = make_session_chunks(text, doc_id=SESSION_JD_DOC_ID)
