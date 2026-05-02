@@ -102,18 +102,23 @@ code, pre, .cite-pill, [data-testid="stMetricValue"], .step-tag {
   color: var(--text-2); font-size: 1.05rem; line-height: 1.55;
   max-width: 680px; margin: 0 0 1.25rem 0; font-weight: 400;
 }
-.hero-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.hero-sep { color: var(--text-3); font-weight: 300; margin: 0 0.25rem; -webkit-text-fill-color: var(--text-3); }
+
+.hero-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .hero-badge {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  background: linear-gradient(135deg, rgba(139,92,246,0.10), rgba(96,165,250,0.06));
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(96,165,250,0.04));
   border: 1px solid var(--brand-edge); color: #ddd6fe;
-  padding: 0.32rem 0.85rem; border-radius: 999px;
-  font-size: 0.76rem; font-weight: 500; letter-spacing: -0.005em;
+  padding: 0.38rem 0.85rem; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 500; letter-spacing: -0.005em;
   transition: all 220ms var(--ease);
   backdrop-filter: blur(8px);
+  font-family: 'JetBrains Mono', ui-monospace, monospace !important;
 }
+.hero-badge svg { width: 13px; height: 13px; stroke: currentColor; flex-shrink: 0; opacity: 0.85; }
 .hero-badge:hover { transform: translateY(-1px); border-color: rgba(139,92,246,0.5); box-shadow: 0 4px 12px rgba(139,92,246,0.15); }
-.hero-badge.muted { background: rgba(156,163,175,0.06); border-color: rgba(156,163,175,0.18); color: var(--text-2); }
+.hero-badge.muted { background: rgba(156,163,175,0.04); border-color: rgba(156,163,175,0.18); color: var(--text-2); }
+.hero-badge.muted svg { opacity: 0.7; }
 
 /* ============ Section header ============ */
 .section-h {
@@ -416,20 +421,46 @@ def _render_answer_with_citations(text: str, chunks_by_id: dict[str, FusedChunk]
     return CITATION_RE.sub(repl, text)
 
 
+_ICON_BOLT = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+)
+_ICON_DATABASE = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<ellipse cx="12" cy="5" rx="9" ry="3"/>'
+    '<path d="M3 5v14a9 3 0 0 0 18 0V5"/>'
+    '<path d="M3 12a9 3 0 0 0 18 0"/></svg>'
+)
+_ICON_LAYERS = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 2 2 7l10 5 10-5-10-5Z"/>'
+    '<path d="m2 17 10 5 10-5"/>'
+    '<path d="m2 12 10 5 10-5"/></svg>'
+)
+_ICON_SHIELD = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>'
+)
+
+
 def _hero(corpus_chunks: int, gen_model: str, provider: str) -> None:
     st.markdown(
         f"""
         <div class="hero">
-          <h1 class="hero-title">Agentic RAG ✦ JD / Resume Analyst</h1>
+          <h1 class="hero-title">Agentic RAG <span class="hero-sep">/</span> JD &middot; Resume Analyst</h1>
           <p class="hero-sub">
             Hybrid retrieval, tool-use agent loop with self-reflection, and an
             evaluation harness — applied to JD ↔ resume gap analysis.
           </p>
           <div class="hero-badges">
-            <span class="hero-badge">⚡ {provider} · {gen_model}</span>
-            <span class="hero-badge">📚 {corpus_chunks} chunks indexed</span>
-            <span class="hero-badge">🔍 BM25 + dense + RRF + reranker</span>
-            <span class="hero-badge muted">🔒 your inputs stay in-session</span>
+            <span class="hero-badge">{_ICON_BOLT}<span>{provider} · {gen_model}</span></span>
+            <span class="hero-badge">{_ICON_DATABASE}<span>{corpus_chunks} chunks indexed</span></span>
+            <span class="hero-badge">{_ICON_LAYERS}<span>BM25 + dense + RRF + reranker</span></span>
+            <span class="hero-badge muted">{_ICON_SHIELD}<span>your inputs stay in-session</span></span>
           </div>
         </div>
         """,
@@ -615,8 +646,8 @@ def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
 ]:
     st.sidebar.markdown("### 2. Target JD")
 
-    options = [f"📄 {title}" for _, title in indexed_jds]
-    options.append("⬆️ Upload / paste a JD")
+    options = [title for _, title in indexed_jds]
+    options.append("+  Upload or paste your own")
     choice = st.sidebar.radio(
         "Source",
         options=options,
@@ -627,7 +658,7 @@ def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
 
     all_indexed_jd_ids = {doc_id for doc_id, _ in indexed_jds}
 
-    if choice == "⬆️ Upload / paste a JD":
+    if choice == "+  Upload or paste your own":
         uploaded = st.sidebar.file_uploader(
             "Upload a JD",
             type=["md", "txt", "pdf", "docx"],
@@ -681,20 +712,20 @@ def _question_panel(jd_label: str | None) -> str:
 
     if jd_label:
         templates = {
-            "🔍   Compare to JD": (
+            "Compare to JD": (
                 f"Compare my resume to the {jd_label} role. List major gaps, "
                 f"partial matches, and strengths. Cite resume bullets and JD lines."
             ),
-            "❓   Biggest gap": (
+            "Biggest gap": (
                 f"What is the single biggest gap between my resume and the "
                 f"{jd_label} role? What concrete experience should I add to close it?"
             ),
-            "🎯   Best-fit project": (
+            "Best-fit project": (
                 f"Of my projects and research, which aligns best with the "
                 f"{jd_label} requirements? Justify with specific JD lines and "
                 f"resume bullets."
             ),
-            "⚖️   Should I apply?": (
+            "Should I apply?": (
                 f"Given my resume, should I apply for the {jd_label} role right "
                 f"now, or close one gap first? Make a decision and justify it."
             ),
@@ -765,7 +796,7 @@ with st.sidebar:
         )
     else:
         retrieval_mode = "hybrid"
-    run = st.button("▶ Run", type="primary", use_container_width=True)
+    run = st.button("Run", type="primary", use_container_width=True)
 
 extra_chunks = list(resume_chunks) + list(jd_chunks)
 exclude_doc_ids = resume_excludes | jd_excludes
