@@ -375,53 +375,59 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
 }
 [data-testid="stSelectbox"] > div > div:hover { border-color: var(--border-bright) !important; }
 
-/* ============ File uploader ============ */
+/* ============ File uploader — hide all native chrome, keep button only ============ */
 [data-testid="stFileUploader"] section {
   background: var(--surface-1) !important;
   border: 1px dashed var(--border-bright) !important;
   border-radius: 10px !important;
   transition: all 200ms var(--ease) !important;
-  padding: 1.1rem 0.85rem !important;
+  padding: 0.9rem !important;
   text-align: center;
 }
 [data-testid="stFileUploader"] section:hover {
   border-color: var(--brand) !important;
   background: var(--surface-2) !important;
 }
-[data-testid="stFileUploader"] section > div {
-  gap: 0.5rem !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-/* The Material icon span in the drop zone — hide it so we don't have to
-   depend on the icon font loading. The button label alone is sufficient. */
-[data-testid="stFileUploader"] section [class*="material-symbols"],
-[data-testid="stFileUploader"] section [class*="material-icons"],
-[data-testid="stFileUploader"] section svg {
+/* Hide the entire drop-zone instructions area (icon + copy). The button
+   label alone is sufficient affordance and avoids depending on Material
+   Icons font availability. */
+[data-testid="stFileUploaderDropzoneInstructions"],
+[data-testid="stFileUploader"] section > div > :first-child {
   display: none !important;
 }
-/* Drop-zone label */
-[data-testid="stFileUploader"] section small,
-[data-testid="stFileUploader"] section [data-testid="stFileUploaderDropzoneInstructions"] {
-  font-size: 0.78rem !important;
-  color: var(--text-3) !important;
-  text-align: center !important;
-  width: 100% !important;
+[data-testid="stFileUploader"] section > div {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
 }
 [data-testid="stFileUploader"] button {
   background: var(--surface-2) !important;
   border: 1px solid var(--border-bright) !important;
-  font-size: 0.8rem !important;
+  color: var(--text-1) !important;
+  font-size: 0.82rem !important;
   font-weight: 500 !important;
-  padding: 0.45rem 1.1rem !important;
-  border-radius: 7px !important;
+  padding: 0.55rem 1.5rem !important;
+  border-radius: 8px !important;
   width: auto !important;
   white-space: nowrap !important;
+  margin: 0 auto !important;
 }
 [data-testid="stFileUploader"] button:hover {
   background: var(--brand-soft) !important;
   border-color: var(--brand) !important;
+  transform: translateY(-1px);
+}
+/* Hide the file size hint that Streamlit puts as a sub-label */
+[data-testid="stFileUploader"] small { display: none !important; }
+
+/* ============ Hide sidebar collapse button (broken icon font) ============ */
+[data-testid="collapsedControl"],
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"],
+[aria-label="Close sidebar"],
+[aria-label="Open sidebar"],
+button[kind="headerNoPadding"] {
+  display: none !important;
 }
 
 /* ============ Alerts (success/info/warning) ============ */
@@ -664,6 +670,7 @@ def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
         key="resume_uploader",
         help="Stays in this browser session. Not written to disk.",
     )
+    st.sidebar.caption("MD / TXT / PDF / DOCX · stays local")
     pasted = st.sidebar.text_area(
         "...or paste resume text",
         height=140,
@@ -717,6 +724,7 @@ def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
             type=["md", "txt", "pdf", "docx"],
             key="jd_uploader",
         )
+        st.sidebar.caption("MD / TXT / PDF / DOCX · stays local")
         pasted = st.sidebar.text_area(
             "...or paste JD text",
             height=140,
