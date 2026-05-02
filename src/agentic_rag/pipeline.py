@@ -53,9 +53,15 @@ def answer(
     question: str,
     top_k: int | None = None,
     mode: Mode = "hybrid",
+    extra_chunks: list[FusedChunk] | None = None,
+    exclude_doc_ids: set[str] | None = None,
 ) -> RAGTrace:
     t0 = time.perf_counter()
     retrieved = retrieve(question, mode=mode, top_k=top_k)
+    if exclude_doc_ids:
+        retrieved = [c for c in retrieved if c.doc_id not in exclude_doc_ids]
+    if extra_chunks:
+        retrieved = list(extra_chunks) + retrieved
     contexts = [
         {"chunk_id": c.chunk_id, "source": c.source, "text": c.text}
         for c in retrieved

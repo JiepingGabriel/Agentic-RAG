@@ -158,11 +158,21 @@ def run(
     max_iters: int = 6,
     model: str | None = None,
     max_tokens: int = 4096,
+    extra_chunks: list[FusedChunk] | None = None,
+    exclude_doc_ids: set[str] | None = None,
 ) -> AgentTrace:
-    """Run the agent loop until it calls `answer` or hits max_iters."""
+    """Run the agent loop until it calls `answer` or hits max_iters.
+
+    `extra_chunks` are injected (and ranked first) on every retrieve call,
+    so a session-uploaded resume always reaches the agent. `exclude_doc_ids`
+    filters out matching docs from the persistent retrieval — typically used
+    to avoid mixing the indexed sample resume with an uploaded one.
+    """
     provider = resolve_provider()
     trace = AgentTrace(question=question, provider=provider.name)
     seen_chunks: dict[str, FusedChunk] = {}
+    extra_chunks = extra_chunks or []
+    exclude_doc_ids = exclude_doc_ids or set()
 
     messages: list[AgentMessage] = [AgentMessage(role="user", text=question)]
 
@@ -210,6 +220,10 @@ def run(
                     tool_input.get("query", question),
                     top_k=tool_input.get("top_k") or 8,
                 )
+                if exclude_doc_ids:
+                    chunks = [c for c in chunks if c.doc_id not in exclude_doc_ids]
+                if extra_chunks:
+                    chunks = list(extra_chunks) + chunks
                 for c in chunks:
                     seen_chunks[c.chunk_id] = c
                 trace.steps.append(AgentStep(tool=name, input=tool_input, output=chunks))

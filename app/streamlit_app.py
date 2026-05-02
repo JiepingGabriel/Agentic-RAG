@@ -15,15 +15,20 @@ from agentic_rag.agent import AgentTrace, run as agent_run
 from agentic_rag.config import settings
 from agentic_rag.pipeline import RAGTrace, answer as pipeline_answer
 from agentic_rag.retriever import FusedChunk
+from agentic_rag.session import (
+    SESSION_DOC_ID,
+    extract_text,
+    make_session_chunks,
+)
 from agentic_rag.vector_store import all_chunks
 
 st.set_page_config(page_title="Agentic RAG — trace viewer", layout="wide")
 
 CITATION_RE = re.compile(r"\[chunk:([^\]]+)\]")
+INDEXED_RESUME_DOC_ID = "resume"
 
 
 def _render_answer_with_citations(text: str, chunks_by_id: dict[str, FusedChunk]) -> str:
-    """Replace [chunk:foo::1] with linkable badges. Streamlit renders these via markdown."""
     def repl(m: re.Match) -> str:
         cid = m.group(1)
         if cid in chunks_by_id:
@@ -76,7 +81,6 @@ def _render_baseline(trace: RAGTrace) -> None:
 
 def _render_agent(trace: AgentTrace) -> None:
     chunks_by_id = {c.chunk_id: c for c in trace.used_chunks}
-    # Also collect chunks seen across all retrieve steps so unused-but-seen are inspectable
     all_seen: dict[str, FusedChunk] = dict(chunks_by_id)
     for step in trace.steps:
         if step.tool == "retrieve":
@@ -132,6 +136,62 @@ def _check_index() -> bool:
     return True
 
 
+def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
+    """Sidebar control for the user's resume.
+
+    Returns (extra_chunks, exclude_doc_ids, status_text). When the user uploads
+    or pastes a resume, those chunks are forced ahead of persistent retrieval
+    AND the indexed sample resume is excluded so the two don't mix.
+    """
+    st.sidebar.subheader("Your resume")
+    source = st.sidebar.radio(
+        "Source",
+        options=["indexed corpus", "upload / paste"],
+        index=0,
+        help=(
+            "`indexed corpus` uses whatever was loaded by `scripts/ingest.py` "
+            "(the sample resume in this repo). `upload / paste` keeps your "
+            "resume in this session only — never written to disk."
+        ),
+    )
+    if source == "indexed corpus":
+        return [], set(), "using indexed sample resume"
+
+    uploaded = st.sidebar.file_uploader(
+        "Upload a file",
+        type=["md", "txt", "pdf", "docx"],
+        help="Stays in this browser session. Not written to disk.",
+    )
+    pasted = st.sidebar.text_area(
+        "...or paste resume text",
+        height=160,
+        placeholder="Paste your resume here as plain text or Markdown.",
+    )
+
+    text = ""
+    label = ""
+    if uploaded is not None:
+        try:
+            text = extract_text(uploaded.name, uploaded.read())
+            label = f"uploaded {uploaded.name} ({len(text):,} chars)"
+        except Exception as e:
+            st.sidebar.error(f"Could not extract text: {e}")
+            return [], set(), "upload failed"
+    elif pasted.strip():
+        text = pasted
+        label = f"pasted ({len(text):,} chars)"
+
+    if not text.strip():
+        st.sidebar.info("Upload a file or paste text to enable session resume.")
+        return [], set(), "no resume provided"
+
+    chunks = make_session_chunks(text, doc_id=SESSION_DOC_ID)
+    st.sidebar.success(f"{label} · {len(chunks)} chunk(s)")
+    with st.sidebar.expander("Preview", expanded=False):
+        st.text(text[:1500] + ("…" if len(text) > 1500 else ""))
+    return chunks, {INDEXED_RESUME_DOC_ID}, label
+
+
 # ---- UI ----
 
 st.title("Agentic RAG — trace viewer")
@@ -140,7 +200,7 @@ with st.sidebar:
     st.header("Query")
     question = st.text_area(
         "Ask the corpus",
-        value="What's the gap between my resume and the AI Engineer JD?",
+        value="Compare my resume to the AI Engineer JD at Anthros Labs. List major gaps, partial matches, and strengths.",
         height=120,
     )
     mode = st.radio(
@@ -159,7 +219,13 @@ with st.sidebar:
         retrieval_mode = "hybrid"
     run = st.button("Run", type="primary", use_container_width=True)
     st.divider()
-    st.caption(f"Generator: `{settings.generator_model}`")
+
+extra_chunks, exclude_doc_ids, resume_status = _resume_panel()
+
+with st.sidebar:
+    st.divider()
+    st.caption(f"Generator: `{settings.generator_model if settings.llm_provider == 'anthropic' else settings.deepseek_model if settings.llm_provider == 'deepseek' else settings.openai_model}` (`{settings.llm_provider}`)")
+    st.caption(f"Resume: {resume_status}")
 
 if not _check_index():
     st.stop()
@@ -171,10 +237,19 @@ if not run:
 with st.spinner(f"Running {mode}…"):
     t0 = time.perf_counter()
     if mode == "baseline":
-        trace = pipeline_answer(question, mode=retrieval_mode)
+        trace = pipeline_answer(
+            question,
+            mode=retrieval_mode,
+            extra_chunks=extra_chunks or None,
+            exclude_doc_ids=exclude_doc_ids or None,
+        )
         st.success(f"done in {time.perf_counter() - t0:.2f}s")
         _render_baseline(trace)
     else:
-        trace = agent_run(question)
+        trace = agent_run(
+            question,
+            extra_chunks=extra_chunks or None,
+            exclude_doc_ids=exclude_doc_ids or None,
+        )
         st.success(f"done in {time.perf_counter() - t0:.2f}s")
         _render_agent(trace)
