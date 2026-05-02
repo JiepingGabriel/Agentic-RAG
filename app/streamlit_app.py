@@ -400,11 +400,12 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   justify-content: center !important;
   align-items: center !important;
 }
-[data-testid="stFileUploader"] button {
+/* Target ONLY the upload button inside the dashed dropzone, not other
+   buttons (e.g. tooltips, clear-file) elsewhere in stFileUploader. */
+[data-testid="stFileUploaderDropzone"] button {
   background: var(--surface-2) !important;
   border: 1px solid var(--border-bright) !important;
   color: var(--text-1) !important;
-  font-size: 0 !important; /* hide native content (broken icon + 'Upload' label) */
   font-weight: 500 !important;
   padding: 0.55rem 1.5rem !important;
   border-radius: 8px !important;
@@ -414,8 +415,14 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   margin: 0 auto !important;
   position: relative !important;
 }
+/* Hide every native child of the upload button (icon span + label span).
+   This is more reliable than font-size:0, which can be overridden by
+   inline child styles. */
+[data-testid="stFileUploaderDropzone"] button > * {
+  display: none !important;
+}
 /* Inject our own clean label, dodging Streamlit's icon system entirely */
-[data-testid="stFileUploader"] button::before {
+[data-testid="stFileUploaderDropzone"] button::before {
   content: "Choose a file";
   font-family: 'Inter', -apple-system, system-ui, sans-serif;
   font-size: 0.82rem !important;
@@ -423,12 +430,12 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   color: var(--text-1);
   letter-spacing: -0.005em;
 }
-[data-testid="stFileUploader"] button:hover {
+[data-testid="stFileUploaderDropzone"] button:hover {
   background: var(--brand-soft) !important;
   border-color: var(--brand) !important;
   transform: translateY(-1px);
 }
-[data-testid="stFileUploader"] button:hover::before { color: #ddd6fe; }
+[data-testid="stFileUploaderDropzone"] button:hover::before { color: #ddd6fe; }
 /* Hide the file size hint that Streamlit puts as a sub-label */
 [data-testid="stFileUploader"] small { display: none !important; }
 
@@ -677,12 +684,12 @@ def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
         return [], set(), "indexed sample"
 
     uploaded = st.sidebar.file_uploader(
-        "Upload your resume",
+        "Resume file",
         type=["md", "txt", "pdf", "docx"],
         key="resume_uploader",
-        help="Stays in this browser session. Not written to disk.",
+        label_visibility="collapsed",
     )
-    st.sidebar.caption("MD / TXT / PDF / DOCX · stays local")
+    st.sidebar.caption("MD / TXT / PDF / DOCX · stays local, never written to disk")
     pasted = st.sidebar.text_area(
         "...or paste resume text",
         height=140,
@@ -732,11 +739,12 @@ def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
 
     if choice == "+  Upload or paste your own":
         uploaded = st.sidebar.file_uploader(
-            "Upload a JD",
+            "JD file",
             type=["md", "txt", "pdf", "docx"],
             key="jd_uploader",
+            label_visibility="collapsed",
         )
-        st.sidebar.caption("MD / TXT / PDF / DOCX · stays local")
+        st.sidebar.caption("MD / TXT / PDF / DOCX · stays local, never written to disk")
         pasted = st.sidebar.text_area(
             "...or paste JD text",
             height=140,
