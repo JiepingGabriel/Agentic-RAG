@@ -404,19 +404,31 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   background: var(--surface-2) !important;
   border: 1px solid var(--border-bright) !important;
   color: var(--text-1) !important;
-  font-size: 0.82rem !important;
+  font-size: 0 !important; /* hide native content (broken icon + 'Upload' label) */
   font-weight: 500 !important;
   padding: 0.55rem 1.5rem !important;
   border-radius: 8px !important;
   width: auto !important;
+  min-width: 0 !important;
   white-space: nowrap !important;
   margin: 0 auto !important;
+  position: relative !important;
+}
+/* Inject our own clean label, dodging Streamlit's icon system entirely */
+[data-testid="stFileUploader"] button::before {
+  content: "Choose a file";
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  font-size: 0.82rem !important;
+  font-weight: 500;
+  color: var(--text-1);
+  letter-spacing: -0.005em;
 }
 [data-testid="stFileUploader"] button:hover {
   background: var(--brand-soft) !important;
   border-color: var(--brand) !important;
   transform: translateY(-1px);
 }
+[data-testid="stFileUploader"] button:hover::before { color: #ddd6fe; }
 /* Hide the file size hint that Streamlit puts as a sub-label */
 [data-testid="stFileUploader"] small { display: none !important; }
 
