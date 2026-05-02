@@ -17,8 +17,35 @@ from agentic_rag.chunker import chunk_text
 from agentic_rag.retriever import FusedChunk
 
 SESSION_DOC_ID = "user_resume"
+SESSION_JD_DOC_ID = "user_jd"
 
 _W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def list_indexed_jds() -> list[tuple[str, str]]:
+    """Return [(doc_id, human-readable title)] for JD-like docs in the index.
+
+    Uses the first chunk's first non-empty line (typically the H1) as the
+    title. Falls back to the doc_id. Sorted by doc_id for stable order.
+    """
+    from agentic_rag.vector_store import all_chunks
+
+    by_doc: dict[str, list] = {}
+    for c in all_chunks():
+        if c.doc_id.startswith("jd_"):
+            by_doc.setdefault(c.doc_id, []).append(c)
+    out: list[tuple[str, str]] = []
+    for doc_id, chunks in by_doc.items():
+        chunks.sort(key=lambda c: c.chunk_id)
+        first = chunks[0].text if chunks else doc_id
+        title = doc_id
+        for line in first.splitlines():
+            stripped = line.lstrip("#").strip()
+            if stripped:
+                title = stripped
+                break
+        out.append((doc_id, title))
+    return sorted(out)
 
 
 def _extract_docx(data: bytes) -> str:

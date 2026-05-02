@@ -17,7 +17,9 @@ from agentic_rag.pipeline import RAGTrace, answer as pipeline_answer
 from agentic_rag.retriever import FusedChunk
 from agentic_rag.session import (
     SESSION_DOC_ID,
+    SESSION_JD_DOC_ID,
     extract_text,
+    list_indexed_jds,
     make_session_chunks,
 )
 from agentic_rag.vector_store import all_chunks
@@ -27,6 +29,12 @@ st.set_page_config(page_title="Agentic RAG — trace viewer", layout="wide")
 CITATION_RE = re.compile(r"\[chunk:([^\]]+)\]")
 INDEXED_RESUME_DOC_ID = "resume"
 
+DEFAULT_QUESTION = (
+    "Compare my resume to the target JD. List major gaps, partial matches, and strengths."
+)
+
+
+# ---- rendering helpers ---------------------------------------------------------
 
 def _render_answer_with_citations(text: str, chunks_by_id: dict[str, FusedChunk]) -> str:
     def repl(m: re.Match) -> str:
@@ -136,40 +144,35 @@ def _check_index() -> bool:
     return True
 
 
-def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
-    """Sidebar control for the user's resume.
+# ---- input panels --------------------------------------------------------------
 
-    Returns (extra_chunks, exclude_doc_ids, status_text). When the user uploads
-    or pastes a resume, those chunks are forced ahead of persistent retrieval
-    AND the indexed sample resume is excluded so the two don't mix.
-    """
-    st.sidebar.subheader("Your resume")
+def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
+    """Resume input: indexed sample OR upload/paste."""
+    st.sidebar.subheader("1. Your resume")
     source = st.sidebar.radio(
         "Source",
-        options=["indexed corpus", "upload / paste"],
+        options=["indexed sample", "upload / paste"],
         index=0,
-        help=(
-            "`indexed corpus` uses whatever was loaded by `scripts/ingest.py` "
-            "(the sample resume in this repo). `upload / paste` keeps your "
-            "resume in this session only — never written to disk."
-        ),
+        key="resume_source",
+        help="`upload / paste` keeps your resume in this session only — never written to disk.",
     )
-    if source == "indexed corpus":
-        return [], set(), "using indexed sample resume"
+    if source == "indexed sample":
+        return [], set(), "indexed sample resume"
 
     uploaded = st.sidebar.file_uploader(
-        "Upload a file",
+        "Upload your resume",
         type=["md", "txt", "pdf", "docx"],
+        key="resume_uploader",
         help="Stays in this browser session. Not written to disk.",
     )
     pasted = st.sidebar.text_area(
         "...or paste resume text",
-        height=160,
+        height=140,
+        key="resume_paste",
         placeholder="Paste your resume here as plain text or Markdown.",
     )
 
-    text = ""
-    label = ""
+    text, label = "", ""
     if uploaded is not None:
         try:
             text = extract_text(uploaded.name, uploaded.read())
@@ -182,31 +185,149 @@ def _resume_panel() -> tuple[list[FusedChunk], set[str], str]:
         label = f"pasted ({len(text):,} chars)"
 
     if not text.strip():
-        st.sidebar.info("Upload a file or paste text to enable session resume.")
+        st.sidebar.info("Upload a file or paste text.")
         return [], set(), "no resume provided"
 
     chunks = make_session_chunks(text, doc_id=SESSION_DOC_ID)
     st.sidebar.success(f"{label} · {len(chunks)} chunk(s)")
-    with st.sidebar.expander("Preview", expanded=False):
+    with st.sidebar.expander("Resume preview"):
         st.text(text[:1500] + ("…" if len(text) > 1500 else ""))
     return chunks, {INDEXED_RESUME_DOC_ID}, label
 
 
-# ---- UI ----
+def _jd_panel(indexed_jds: list[tuple[str, str]]) -> tuple[
+    list[FusedChunk], set[str], str | None
+]:
+    """Target-JD selector: pick from indexed OR upload/paste own.
+
+    Returns (extra_chunks, exclude_doc_ids, jd_label_for_template).
+    `exclude_doc_ids` always covers JDs the user did NOT select, so retrieval
+    only sees the chosen JD plus the resume.
+    """
+    st.sidebar.subheader("2. Target JD")
+
+    options = [f"📄 {title}" for _, title in indexed_jds]
+    options.append("⬆️ Upload / paste a JD")
+    choice = st.sidebar.radio(
+        "Source",
+        options=options,
+        index=0 if indexed_jds else len(options) - 1,
+        key="jd_source",
+    )
+
+    all_indexed_jd_ids = {doc_id for doc_id, _ in indexed_jds}
+
+    if choice == "⬆️ Upload / paste a JD":
+        uploaded = st.sidebar.file_uploader(
+            "Upload a JD",
+            type=["md", "txt", "pdf", "docx"],
+            key="jd_uploader",
+        )
+        pasted = st.sidebar.text_area(
+            "...or paste JD text",
+            height=140,
+            key="jd_paste",
+            placeholder="Paste the job description.",
+        )
+        text, label = "", ""
+        if uploaded is not None:
+            try:
+                text = extract_text(uploaded.name, uploaded.read())
+                label = f"uploaded {uploaded.name} ({len(text):,} chars)"
+            except Exception as e:
+                st.sidebar.error(f"Could not extract text: {e}")
+                return [], all_indexed_jd_ids, None
+        elif pasted.strip():
+            text = pasted
+            label = f"pasted JD ({len(text):,} chars)"
+
+        if not text.strip():
+            st.sidebar.info("Upload a JD or paste text.")
+            return [], all_indexed_jd_ids, None
+
+        chunks = make_session_chunks(text, doc_id=SESSION_JD_DOC_ID)
+        st.sidebar.success(f"{label} · {len(chunks)} chunk(s)")
+        with st.sidebar.expander("JD preview"):
+            st.text(text[:1500] + ("…" if len(text) > 1500 else ""))
+
+        # Try to extract a short label from first non-empty line of the text
+        first_line = next(
+            (ln.lstrip("#").strip() for ln in text.splitlines() if ln.strip()),
+            "your target JD",
+        )
+        # Exclude all indexed JDs since user provided a custom one.
+        return chunks, all_indexed_jd_ids, first_line
+
+    # User picked an indexed JD
+    idx = options.index(choice)
+    chosen_doc_id, chosen_title = indexed_jds[idx]
+    excludes = {doc_id for doc_id, _ in indexed_jds if doc_id != chosen_doc_id}
+    st.sidebar.caption(f"Retrieval restricted to: `{chosen_doc_id}` + your resume")
+    return [], excludes, chosen_title
+
+
+def _question_panel(jd_label: str | None) -> str:
+    """Question textarea + quick-fill buttons."""
+    st.sidebar.subheader("3. Question")
+
+    if "question_text" not in st.session_state:
+        st.session_state["question_text"] = DEFAULT_QUESTION
+
+    if jd_label:
+        templates = {
+            "🔍 Compare to JD": (
+                f"Compare my resume to the {jd_label} role. List major gaps, "
+                f"partial matches, and strengths. Cite resume bullets and JD lines."
+            ),
+            "❓ Biggest gap": (
+                f"What is the single biggest gap between my resume and the "
+                f"{jd_label} role? What concrete experience should I add to close it?"
+            ),
+            "🎯 Best-aligned project": (
+                f"Of my projects and research, which aligns best with the "
+                f"{jd_label} requirements? Justify with specific JD lines and "
+                f"resume bullets."
+            ),
+            "⚖️ Should I apply?": (
+                f"Given my resume, should I apply for the {jd_label} role right "
+                f"now, or close one gap first? Make a decision and justify it."
+            ),
+        }
+        cols = st.sidebar.columns(2)
+        keys = list(templates)
+        for i, k in enumerate(keys):
+            if cols[i % 2].button(k, key=f"tmpl_{i}", use_container_width=True):
+                st.session_state["question_text"] = templates[k]
+
+    question = st.sidebar.text_area(
+        "Ask",
+        height=140,
+        key="question_text",
+    )
+    return question
+
+
+# ---- UI ------------------------------------------------------------------------
 
 st.title("Agentic RAG — trace viewer")
 
+if not _check_index():
+    st.stop()
+
+indexed_jds = list_indexed_jds()
+
 with st.sidebar:
-    st.header("Query")
-    question = st.text_area(
-        "Ask the corpus",
-        value="Compare my resume to the AI Engineer JD at Anthros Labs. List major gaps, partial matches, and strengths.",
-        height=120,
-    )
+    resume_chunks, resume_excludes, resume_status = _resume_panel()
+    st.divider()
+    jd_chunks, jd_excludes, jd_label = _jd_panel(indexed_jds)
+    st.divider()
+    question = _question_panel(jd_label)
+    st.divider()
     mode = st.radio(
         "Pipeline",
         options=["agent", "baseline"],
         index=0,
+        key="pipeline_mode",
         help="`baseline` = single retrieve → generate. `agent` = tool-use loop with re-retrieval.",
     )
     if mode == "baseline":
@@ -214,24 +335,30 @@ with st.sidebar:
             "Retrieval mode",
             options=["hybrid", "hybrid_rerank", "dense", "bm25"],
             index=0,
+            key="retrieval_mode",
         )
     else:
         retrieval_mode = "hybrid"
     run = st.button("Run", type="primary", use_container_width=True)
-    st.divider()
 
-extra_chunks, exclude_doc_ids, resume_status = _resume_panel()
-
-with st.sidebar:
     st.divider()
-    st.caption(f"Generator: `{settings.generator_model if settings.llm_provider == 'anthropic' else settings.deepseek_model if settings.llm_provider == 'deepseek' else settings.openai_model}` (`{settings.llm_provider}`)")
+    gen_model = (
+        settings.generator_model
+        if settings.llm_provider == "anthropic"
+        else settings.deepseek_model
+        if settings.llm_provider == "deepseek"
+        else settings.openai_model
+    )
+    st.caption(f"Generator: `{gen_model}` (`{settings.llm_provider}`)")
     st.caption(f"Resume: {resume_status}")
+    st.caption(f"JD: {jd_label or '— none —'}")
 
-if not _check_index():
-    st.stop()
+# Compose filters from both panels
+extra_chunks = list(resume_chunks) + list(jd_chunks)
+exclude_doc_ids = resume_excludes | jd_excludes
 
 if not run:
-    st.info("Pick a question and click **Run** in the sidebar.")
+    st.info("Pick a resume, target JD, and question — then click **Run** in the sidebar.")
     st.stop()
 
 with st.spinner(f"Running {mode}…"):
