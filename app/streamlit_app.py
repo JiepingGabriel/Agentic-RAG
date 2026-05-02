@@ -198,8 +198,11 @@ section[data-testid="stSidebar"] {
   background: linear-gradient(180deg, #0c0c10 0%, #08080b 100%) !important;
   border-right: 1px solid var(--border);
   backdrop-filter: blur(12px);
+  min-width: 340px !important;
+  max-width: 340px !important;
+  width: 340px !important;
 }
-section[data-testid="stSidebar"] > div:first-child { padding-top: 1.5rem; padding-bottom: 3rem; }
+section[data-testid="stSidebar"] > div:first-child { padding-top: 1.5rem; padding-bottom: 3rem; padding-left: 1.25rem; padding-right: 1.25rem; }
 section[data-testid="stSidebar"] h3 {
   font-size: 0.7rem !important; font-weight: 600 !important;
   text-transform: uppercase; letter-spacing: 0.14em;
@@ -218,32 +221,65 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
 
 /* ============ Radio — segmented control feel ============ */
 [data-testid="stRadio"] > div[role="radiogroup"] {
-  display: flex !important; flex-direction: column !important;
+  display: flex !important;
   gap: 0.35rem !important;
 }
-[data-testid="stRadio"] label {
+/* vertical (default) — full-width card stack */
+[data-testid="stRadio"] > div[role="radiogroup"]:not([aria-orientation="horizontal"]) {
+  flex-direction: column !important;
+}
+[data-testid="stRadio"] > div[role="radiogroup"]:not([aria-orientation="horizontal"]) label {
   background: var(--surface-1) !important;
   border: 1px solid var(--border) !important;
   border-radius: 9px !important;
-  padding: 0.6rem 0.85rem !important;
+  padding: 0.65rem 0.9rem !important;
   cursor: pointer !important;
   transition: all 200ms var(--ease) !important;
   margin: 0 !important;
 }
-[data-testid="stRadio"] label:hover {
+[data-testid="stRadio"] > div[role="radiogroup"]:not([aria-orientation="horizontal"]) label:hover {
   border-color: var(--border-bright) !important;
   background: var(--surface-2) !important;
 }
-[data-testid="stRadio"] label:has(input:checked) {
+[data-testid="stRadio"] > div[role="radiogroup"]:not([aria-orientation="horizontal"]) label:has(input:checked) {
   background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(99,102,241,0.06)) !important;
   border-color: rgba(139,92,246,0.45) !important;
-  box-shadow: 0 0 0 3px rgba(139,92,246,0.08), var(--shadow-sm);
+  box-shadow: 0 0 0 3px rgba(139,92,246,0.08), var(--shadow-sm) !important;
 }
-/* hide native radio dot */
+/* horizontal — true iOS-style segmented control */
+[data-testid="stRadio"] > div[role="radiogroup"][aria-orientation="horizontal"] {
+  flex-direction: row !important;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 0 !important;
+}
+[data-testid="stRadio"] > div[role="radiogroup"][aria-orientation="horizontal"] label {
+  flex: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 7px !important;
+  padding: 0.5rem !important;
+  margin: 0 !important;
+  text-align: center;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  transition: all 180ms var(--ease) !important;
+  cursor: pointer !important;
+}
+[data-testid="stRadio"] > div[role="radiogroup"][aria-orientation="horizontal"] label:hover {
+  background: var(--surface-2) !important;
+}
+[data-testid="stRadio"] > div[role="radiogroup"][aria-orientation="horizontal"] label:has(input:checked) {
+  background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(99,102,241,0.10)) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 1px 3px rgba(0,0,0,0.3) !important;
+}
+/* hide native radio dot universally */
 [data-testid="stRadio"] label > div:first-child > div { display: none !important; }
+[data-testid="stRadio"] label > div:last-child { width: 100%; }
 [data-testid="stRadio"] label > div:last-child p {
   font-size: 0.875rem !important; font-weight: 500 !important;
-  color: var(--text-1) !important;
+  color: var(--text-1) !important; margin: 0 !important;
 }
 
 /* ============ Buttons ============ */
@@ -251,21 +287,27 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   background: var(--surface-1) !important;
   border: 1px solid var(--border) !important;
   color: var(--text-1) !important;
-  border-radius: 9px !important;
-  padding: 0.55rem 0.85rem !important;
+  border-radius: 10px !important;
+  padding: 0.7rem 0.95rem !important;
   font-weight: 500 !important;
-  font-size: 0.85rem !important;
+  font-size: 0.875rem !important;
   letter-spacing: -0.005em !important;
   transition: all 200ms var(--ease) !important;
   box-shadow: var(--shadow-sm);
   height: auto !important;
   min-height: 0 !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  width: 100% !important;
+  line-height: 1.3 !important;
 }
+[data-testid="stButton"] button > div { justify-content: flex-start !important; }
 [data-testid="stButton"] button:hover {
   background: var(--surface-2) !important;
-  border-color: var(--border-bright) !important;
+  border-color: rgba(139,92,246,0.35) !important;
   transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-md), 0 4px 12px rgba(139,92,246,0.08);
 }
 [data-testid="stButton"] button:active { transform: translateY(0); }
 
@@ -639,29 +681,27 @@ def _question_panel(jd_label: str | None) -> str:
 
     if jd_label:
         templates = {
-            "🔍 Compare to JD": (
+            "🔍   Compare to JD": (
                 f"Compare my resume to the {jd_label} role. List major gaps, "
                 f"partial matches, and strengths. Cite resume bullets and JD lines."
             ),
-            "❓ Biggest gap": (
+            "❓   Biggest gap": (
                 f"What is the single biggest gap between my resume and the "
                 f"{jd_label} role? What concrete experience should I add to close it?"
             ),
-            "🎯 Best-aligned project": (
+            "🎯   Best-fit project": (
                 f"Of my projects and research, which aligns best with the "
                 f"{jd_label} requirements? Justify with specific JD lines and "
                 f"resume bullets."
             ),
-            "⚖️ Should I apply?": (
+            "⚖️   Should I apply?": (
                 f"Given my resume, should I apply for the {jd_label} role right "
                 f"now, or close one gap first? Make a decision and justify it."
             ),
         }
-        cols = st.sidebar.columns(2)
-        keys = list(templates)
-        for i, k in enumerate(keys):
-            if cols[i % 2].button(k, key=f"tmpl_{i}", use_container_width=True):
-                st.session_state["question_text"] = templates[k]
+        for i, (label, prompt) in enumerate(templates.items()):
+            if st.sidebar.button(label, key=f"tmpl_{i}", use_container_width=True):
+                st.session_state["question_text"] = prompt
 
     return st.sidebar.text_area(
         "Ask",
