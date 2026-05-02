@@ -43,6 +43,7 @@ DEFAULT_QUESTION = (
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0,0&display=block');
 
 :root {
   --bg: #08080b;
@@ -380,23 +381,47 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   border: 1px dashed var(--border-bright) !important;
   border-radius: 10px !important;
   transition: all 200ms var(--ease) !important;
-  padding: 0.85rem !important;
+  padding: 1.1rem 0.85rem !important;
+  text-align: center;
 }
 [data-testid="stFileUploader"] section:hover {
   border-color: var(--brand) !important;
   background: var(--surface-2) !important;
 }
-[data-testid="stFileUploader"] section > div { gap: 0.5rem !important; }
+[data-testid="stFileUploader"] section > div {
+  gap: 0.5rem !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+/* The Material icon span in the drop zone — hide it so we don't have to
+   depend on the icon font loading. The button label alone is sufficient. */
+[data-testid="stFileUploader"] section [class*="material-symbols"],
+[data-testid="stFileUploader"] section [class*="material-icons"],
+[data-testid="stFileUploader"] section svg {
+  display: none !important;
+}
+/* Drop-zone label */
+[data-testid="stFileUploader"] section small,
+[data-testid="stFileUploader"] section [data-testid="stFileUploaderDropzoneInstructions"] {
+  font-size: 0.78rem !important;
+  color: var(--text-3) !important;
+  text-align: center !important;
+  width: 100% !important;
+}
 [data-testid="stFileUploader"] button {
   background: var(--surface-2) !important;
-  font-size: 0.78rem !important;
-  padding: 0.4rem 0.75rem !important;
+  border: 1px solid var(--border-bright) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  padding: 0.45rem 1.1rem !important;
+  border-radius: 7px !important;
+  width: auto !important;
+  white-space: nowrap !important;
 }
-/* Drop-zone label small + muted */
-[data-testid="stFileUploader"] section small,
-[data-testid="stFileUploader"] section span {
-  font-size: 0.75rem !important;
-  color: var(--text-3) !important;
+[data-testid="stFileUploader"] button:hover {
+  background: var(--brand-soft) !important;
+  border-color: var(--brand) !important;
 }
 
 /* ============ Alerts (success/info/warning) ============ */
